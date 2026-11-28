@@ -1,0 +1,674 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ba38968-5a1b-4f65-b6a9-1c955d6439ae",
+      "name": "Webhook",
+      "webhookId": "b462f509-8132-4373-81fd-f47cac510890"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "922fabe3-ce6d-48ce-925c-0b738b7f9300",
+              "leftValue": "={{ $('Analyze Ticket').first().json.requires_human }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        848,
+        0
+      ],
+      "id": "23fd74f3-f067-438c-ae68-f6762993e6f2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/tickets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n    {\n        \"ticket_id\": $json.ticket_id,\n        \"conversation_id\": $json.conversation_id,\n        \"message\": $json.message,\n        \"order_id\": $json.order_id,\n        \"categories\": $json.categories,\n        \"priority\": $json.priority,\n        \"requires_human\": $json.requires_human,\n        \"sentiment\": $json.sentiment,\n        \"confidence\": $json.confidence,\n        \"analysis_status\": $json.analysis_status,\n        \"escalation_reasons\": $json.escalation_reasons\n    }\n}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        48
+      ],
+      "id": "e5fd98a2-74d2-44d8-8108-c88f9208c0ee",
+      "name": "Save Ticket",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rsh8wlg2si2RJ85t",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n    {\n        \"ticket_id\": $('Analyze Ticket').first().json.ticket_id,\n        \"message\": $('Analyze Ticket').first().json.message,\n        \"priority\": $('Analyze Ticket').first().json.priority,\n        \"reason\": $('Analyze Ticket').first().json.escalation_reasons.join(\", \")\n    }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        -96
+      ],
+      "id": "83aeeaaf-f0ad-4c8a-be79-d3e6a3bc7e96",
+      "name": "Notify Agent",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rsh8wlg2si2RJ85t",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8fa10c81-5d0c-4bd5-a0f5-4b509477ab25",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        48
+      ],
+      "id": "c6c30289-480c-478c-9341-cb1e92ef3b16",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/chat",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n    {\n        \"conversation_id\": $('Analyze Ticket').first().json.conversation_id,\n        \"message\": $('Analyze Ticket').first().json.message\n    }\n}}",
+        "options": {
+          "timeout": 270000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        96
+      ],
+      "id": "02430bd6-dc38-49fb-a8a9-1df1dae98e57",
+      "name": "Chat with Memory",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rsh8wlg2si2RJ85t",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "710ac850-34ec-47a2-8d93-786b65169447",
+              "leftValue": "={{ $json.requires_human }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1296,
+        96
+      ],
+      "id": "ad47431e-9fae-42da-b495-574b6df2f4f8",
+      "name": "AI Requires Human?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n    {\n        \"ticket_id\": $('Analyze Ticket').first().json.ticket_id,\n        \"message\": $('Analyze Ticket').first().json.message,\n        \"priority\": $('Analyze Ticket').first().json.priority,\n        \"reason\": \"AI response generation or validation failed\"\n    }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1520,
+        0
+      ],
+      "id": "062ecba6-663d-4bda-92d0-01b8f52d5087",
+      "name": "Notify Agent(AI Failiure)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rsh8wlg2si2RJ85t",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 409,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "01f52da2-5afc-4618-90c9-ba453b75ab4b"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7d720b0f-1beb-4438-9b0f-d92fe74e9f6b",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 401,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0e4c5a5f-c977-43e2-a129-aa933185bf49",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 422,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        336
+      ],
+      "id": "4fb0b63a-869e-4a99-8c4b-48209ee4a0b1",
+      "name": "Switch — Handle API Errors"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b290b84-37c6-47d7-ae6d-9dc340984b9b",
+              "name": "routing_status",
+              "value": "Duplicate Ticket Skipped",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1216,
+        224
+      ],
+      "id": "7ae91c35-a1df-4fd8-9953-faa980d9e2a7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e5bdc63-6a84-4068-accb-cca5a6a230b1",
+              "name": "success",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "0f93b93e-9c5e-4e59-9e45-7a4cd30a95ea",
+              "name": "routing_status",
+              "value": "Authentication Failed",
+              "type": "string"
+            },
+            {
+              "id": "32d2898d-a6b8-49e1-b90b-deb628d7fb95",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "a5f97746-ebdd-4b38-bcdb-e9c16fc428c9",
+              "name": "message",
+              "value": "Backend authentication failed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1376,
+        336
+      ],
+      "id": "2ab98eb0-80e5-4552-a9e5-ca6930183a25",
+      "name": "Authentication Failed"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9de72308-8ecb-478f-b579-122fd7f4f446",
+              "name": "success",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c8e38f50-5617-4add-bff4-bc0d0133e655",
+              "name": "routing_status",
+              "value": "Invalid Ticket Data",
+              "type": "string"
+            },
+            {
+              "id": "0884c088-5d96-4270-8a23-7faddac308ba",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "31dbaf6d-bc9a-4561-b3bc-e4ff1951003d",
+              "name": "message",
+              "value": "Ticket validation failed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1376,
+        544
+      ],
+      "id": "cc546ff2-b407-461d-87c7-59f50ac795ca",
+      "name": "Validation Failed"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2142b5cb-0712-448c-af0f-add2f1fdadea",
+              "name": "success",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "2ab3e99c-c4e4-4f74-aa2f-b0cd99aab20e",
+              "name": "routing_status",
+              "value": "Unexpected API Error",
+              "type": "string"
+            },
+            {
+              "id": "aa4aeabc-533b-4179-a0a6-3e433ae8009e",
+              "name": "status_code",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "a7bc6f95-6d87-4e16-9bf9-142c2e38464d",
+              "name": "message",
+              "value": "Backend request failed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1104,
+        640
+      ],
+      "id": "d3a191b2-d61a-4e04-850f-c5181781aba6",
+      "name": "Unexpected API Error"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/chat",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"conversation_id\": $('Webhook').first().json.body.conversation_id,\n    \"message\": $('Webhook').first().json.body.message\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1520,
+        192
+      ],
+      "id": "32d32374-4fe1-4c88-ace4-1e68e7446ac6",
+      "name": "Chat with memory",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rsh8wlg2si2RJ85t",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/analyze-ticket",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n    {\n        \"ticket_id\": $json.body.ticket_id,\n        \"conversation_id\": $json.body.conversation_id,\n        \"message\": $json.body.message,\n        \"order_id\": $json.body.order_id ?? null\n    }\n}}",
+        "options": {
+          "response": {
+            "response": {}
+          },
+          "timeout": 270000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ca48f6b5-9aa4-472c-803f-b973a6492324",
+      "name": "Analyze Ticket",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rsh8wlg2si2RJ85t",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Analyze Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Notify Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat with Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Ticket": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Agent": {
+      "main": [
+        []
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch — Handle API Errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat with Memory": {
+      "main": [
+        [
+          {
+            "node": "AI Requires Human?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Requires Human?": {
+      "main": [
+        [
+          {
+            "node": "Notify Agent(AI Failiure)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat with memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch — Handle API Errors": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Authentication Failed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validation Failed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unexpected API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Ticket": {
+      "main": [
+        [
+          {
+            "node": "Save Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "35f43bb5-42a1-4457-a067-143751830637",
+  "meta": {
+    "instanceId": "8c0c8ff58aa7be206f43aa69aeb457f74ed7558ddc330b1d95a80724debae0e7"
+  },
+  "nodeGroups": [],
+  "id": "kCU9Aq3sMyFztRIB",
+  "tags": []
+}

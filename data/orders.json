@@ -1,0 +1,33 @@
+[
+  {
+    "order_id": 1001,
+    "customer": "Amina",
+    "status": "Processing",
+    "total": 2500,
+    "currency": "PKR",
+    "tracking_number": null
+  },
+  {
+    "order_id": 1002,
+    "customer": "Sara",
+    "status": "Shipped",
+    "total": 4500,
+    "currency": "PKR",
+    "tracking_number": "TRK-1002"
+  },
+  {
+    "order_id": 1003,
+    "customer": "Ali",
+    "status": "Delivered",
+    "total": 1800,
+    "currency": "PKR",
+    "tracking_number": "TRK-1003"
+  },{
+    "order_id": 1004,
+    "customer": "Saqib",
+    "status": "Delivered",
+    "total": 1800,
+    "currency": "PKR",
+    "tracking_number": "TRK-1004"
+  }
+]

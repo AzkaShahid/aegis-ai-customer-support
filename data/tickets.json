@@ -1,0 +1,17 @@
+[
+  {"name": "Ali", "message": "My payment failed", "order_amount": 2500},
+    {"name": "Sara", "message": "I need a refund", "order_amount": 1500},
+    {"name": "Ahmed", "message": "Please cancel my order", "order_amount": 3000},
+    {"name": "Ayesha", "message": "I need technical support", "order_amount": 2000},
+    {"name": "Hamza", "message": "What are your opening hours?", "order_amount": 1000},
+    {
+        "name": "Nimra",
+        "message": "My payment method is not working?",
+        "order_amount": -500
+    },
+    {
+        "name": "Shab",
+        "message": "My payment failed and I need a refund",
+        "order_amount": 2000
+    }
+]

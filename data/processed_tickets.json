@@ -1,0 +1,66 @@
+[
+    {
+        "name": "Ali",
+        "message": "My payment failed",
+        "categories": [
+            "Payment"
+        ],
+        "priority": "High",
+        "order_amount": 2500.0
+    },
+    {
+        "name": "Sara",
+        "message": "I need a refund",
+        "categories": [
+            "Refund"
+        ],
+        "priority": "High",
+        "order_amount": 1500.0
+    },
+    {
+        "name": "Ahmed",
+        "message": "Please cancel my order",
+        "categories": [
+            "Cancellation"
+        ],
+        "priority": "Medium",
+        "order_amount": 3000.0
+    },
+    {
+        "name": "Ayesha",
+        "message": "I need technical support",
+        "categories": [
+            "Technical Support"
+        ],
+        "priority": "Medium",
+        "order_amount": 2000.0
+    },
+    {
+        "name": "Hamza",
+        "message": "What are your opening hours?",
+        "categories": [
+            "General"
+        ],
+        "priority": "Low",
+        "order_amount": 1000.0
+    },
+    {
+        "name": "Nimra",
+        "message": "My payment method is not working?",
+        "categories": [
+            "Payment"
+        ],
+        "priority": "High",
+        "order_amount": null
+    },
+    {
+        "name": "Shab",
+        "message": "My payment failed and I need a refund",
+        "categories": [
+            "Payment",
+            "Refund"
+        ],
+        "priority": "High",
+        "order_amount": 2000.0
+    }
+]
