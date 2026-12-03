@@ -33,7 +33,7 @@ Customer Message → n8n Webhook → AI Classification → Business Rules → Ti
 
 <p align="center">
   <img src="AI.jpg" width="180"/>
-  <img src="ai-1.png" width="180"/>
+  <img src="ai-1.jpg" width="180"/>
   <img src="ai-2.png" width="180"/>
    <img src="ai-3.png" width="180"/>
    <img src="ai-4.png" width="180"/>
