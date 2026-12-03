@@ -29,6 +29,17 @@ Built with Python, FastAPI, n8n, and Ollama, the system runs locally without req
 
 Customer Message → n8n Webhook → AI Classification → Business Rules → Ticket Storage → AI Response / Human Escalation
 
+##  Screenshots
+
+<p align="center">
+  <img src="AI.jpg" width="180"/>
+  <img src="ai-1.png" width="180"/>
+  <img src="ai-2.png" width="180"/>
+   <img src="ai-3.png" width="180"/>
+   <img src="ai-4.png" width="180"/>
+  <img src="ai-5.png" width="180"/>
+</p>
+
 ## Getting Started
 
 1. Install the required dependencies using `pip install -r requirements.txt`.
